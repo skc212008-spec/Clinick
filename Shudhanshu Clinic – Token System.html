@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shudhanshu Clinic – Token System</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#EEF4F3;--surface:#FFFFFF;--ink:#12263A;--muted:#5B6F80;--line:#D5E2E0;
+  --teal:#0F766E;--teal-ink:#FFFFFF;--amber:#F2B33D;--amber-ink:#2B1D00;--danger:#B42318;--ok:#1B7F4B;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){color-scheme:dark;--bg:#0C1A24;--surface:#14283A;--ink:#EAF3F2;--muted:#9BB0BF;--line:#25415A;--teal:#35B5A8;--teal-ink:#06201D;--amber:#F2B33D;--amber-ink:#2B1D00;--danger:#FF8A80;--ok:#6FD39B}
+}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0C1A24;--surface:#14283A;--ink:#EAF3F2;--muted:#9BB0BF;--line:#25415A;--teal:#35B5A8;--teal-ink:#06201D;--amber:#F2B33D;--amber-ink:#2B1D00;--danger:#FF8A80;--ok:#6FD39B}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+.wrap{max-width:960px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;padding:8px 0 18px;border-bottom:2px solid var(--teal)}
+h1{margin:0;font-size:clamp(1.9rem,6vw,2.8rem);font-weight:800;letter-spacing:-.02em;line-height:1}
+.sub{margin:6px 0 0;color:var(--muted)}
+.sub b{color:var(--ink)}
+.contact{text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.contact a{color:var(--teal);font-weight:700;font-size:1.15rem;text-decoration:none}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-size:.85rem;font-weight:700;border:1px solid var(--line);background:var(--surface)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.badge.open .dot{background:var(--ok)}.badge.closed .dot{background:var(--danger)}
+main{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:760px){main{grid-template-columns:1fr}.contact{align-items:flex-start;text-align:left}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+h2{margin:0 0 12px;font-size:1.05rem;font-weight:700}
+.now{background:var(--amber);color:var(--amber-ink);border:none;text-align:center;padding:22px 18px}
+.now .lbl{font-weight:700;font-size:1rem}
+.now .num{font-size:clamp(5rem,22vw,9rem);font-weight:800;line-height:1;letter-spacing:-.04em;margin:4px 0}
+.now .who{font-weight:700;font-size:1.15rem;min-height:1.6em}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:center}
+button{font:inherit;font-weight:700;border-radius:10px;border:1px solid transparent;padding:11px 16px;cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.primary{background:var(--teal);color:var(--teal-ink)}
+.ghost{background:transparent;color:inherit;border-color:currentColor}
+.panel .ghost{color:var(--ink);border-color:var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input{width:100%;font:inherit;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.issued{margin-top:14px;border:2px dashed var(--teal);border-radius:12px;padding:12px;text-align:center}
+.issued .t{font-size:3rem;font-weight:800;line-height:1;color:var(--teal)}
+.stats{display:flex;gap:10px;margin-top:12px}
+.stat{flex:1;background:var(--bg);border-radius:10px;padding:8px 10px}
+.stat b{display:block;font-size:1.4rem}
+.stat span{color:var(--muted);font-size:.85rem}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+li:first-child{border-top:none}
+.tk{min-width:52px;height:44px;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-weight:800;font-size:1.15rem}
+li.serving .tk{background:var(--amber);color:var(--amber-ink)}
+li.done .tk,li.skipped .tk{opacity:.55}
+.info{flex:1;min-width:0}
+.info div:first-child{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.info small{color:var(--muted)}
+.st{font-size:.8rem;font-weight:700;color:var(--muted)}
+li.serving .st{color:var(--teal)}
+li button{padding:6px 10px;min-height:36px;font-size:.85rem}
+.empty{color:var(--muted);padding:8px 0}
+.err{color:var(--danger);font-weight:600;margin:8px 0 0;min-height:1.2em}
+footer{margin:18px 0 6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:.85rem}
+.link{background:none;border:none;color:var(--danger);padding:4px 0;min-height:0;text-decoration:underline;font-weight:600}
+@media(prefers-reduced-motion:no-preference){.num.bump{animation:bump .35s ease}@keyframes bump{from{transform:scale(.85)}to{transform:scale(1)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Shudhanshu Clinic</h1>
+      <p class="sub">Doctor: <b>Dr. Gopal</b> &nbsp;|&nbsp; Open daily 8:00 AM – 8:00 PM</p>
+    </div>
+    <div class="contact">
+      <a href="tel:+917439459343">7439459343</a>
+      <span class="badge" id="status"><i class="dot"></i><span id="statusTxt"></span></span>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="panel now" aria-live="polite">
+        <div class="lbl">Now serving</div>
+        <div class="num" id="num">–</div>
+        <div class="who" id="who">No patient called yet</div>
+        <div class="btns">
+          <button class="primary" id="next" style="background:var(--ink);color:var(--bg)">Call next</button>
+          <button class="ghost" id="skip">Skip</button>
+          <button class="ghost" id="finish">Mark done</button>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <h2>Today’s queue</h2>
+        <div class="stats">
+          <div class="stat"><b id="sWait">0</b><span>Waiting</span></div>
+          <div class="stat"><b id="sDone">0</b><span>Seen</span></div>
+          <div class="stat"><b id="sTotal">0</b><span>Tokens issued</span></div>
+        </div>
+        <ul id="list" style="margin-top:10px"></ul>
+      </div>
+    </section>
+
+    <section>
+      <div class="panel">
+        <h2>Issue a new token</h2>
+        <div id="closedNote" class="err" role="status"></div>
+        <label for="name">Patient name</label>
+        <input id="name" autocomplete="off" placeholder="e.g. Rina Das">
+        <label for="phone">Mobile number (optional)</label>
+        <input id="phone" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="10-digit number">
+        <div class="err" id="err" role="alert"></div>
+        <div class="btns" style="justify-content:flex-start"><button class="primary" id="issue">Issue token</button></div>
+        <div class="issued" id="issued" hidden>
+          <div>Token number</div>
+          <div class="t" id="issuedNo"></div>
+          <div id="issuedInfo" class="sub"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span id="today"></span>
+    <button class="link" id="reset" title="Clear all tokens for today">Start a new day</button>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var KEY="shudhanshu_tokens_v1";
+  var $=function(id){return document.getElementById(id)};
+  function todayStr(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+  function fresh(){return {date:todayStr(),last:0,tokens:[]}}
+  var S;
+  try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
+  if(!S||S.date!==todayStr()||!Array.isArray(S.tokens))S=fresh();
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function serving(){return S.tokens.find(function(t){return t.status==="serving"})}
+  function waiting(){return S.tokens.filter(function(t){return t.status==="waiting"})}
+  function isOpen(){var h=new Date().getHours();return h>=8&&h<20}
+  function fmt(ts){return new Date(ts).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})}
+
+  function callNext(){
+    var cur=serving();
+    var w=waiting();
+    if(cur)cur.status=(arguments[0]==="skip")?"skipped":"done";
+    if(w.length)w[0].status="serving";
+    save();render(true);
+  }
+
+  function render(bump){
+    var cur=serving(),w=waiting();
+    var n=$("num");n.textContent=cur?cur.n:"–";
+    if(bump){n.classList.remove("bump");void n.offsetWidth;n.classList.add("bump")}
+    $("who").textContent=cur?cur.name:"No patient called yet";
+    $("next").disabled=!cur&&!w.length;
+    $("next").textContent=cur?"Done & call next":"Call next";
+    $("skip").disabled=!cur;$("finish").disabled=!cur;
+    $("sWait").textContent=w.length;
+    $("sDone").textContent=S.tokens.filter(function(t){return t.status==="done"}).length;
+    $("sTotal").textContent=S.tokens.length;
+    var open=isOpen();
+    $("status").className="badge "+(open?"open":"closed");
+    $("statusTxt").textContent=open?"Open now":"Closed now";
+    $("closedNote").textContent=open?"":"The clinic is closed right now. Hours are 8:00 AM – 8:00 PM.";
+    $("today").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+    var L=$("list");
+    if(!S.tokens.length){L.innerHTML='<li class="empty">No tokens yet. Issue the first token to begin.</li>';return}
+    var order={serving:0,waiting:1,skipped:2,done:3};
+    var items=S.tokens.slice().sort(function(a,b){return order[a.status]-order[b.status]||a.n-b.n});
+    var label={serving:"Now serving",waiting:"Waiting",skipped:"Skipped",done:"Seen"};
+    L.innerHTML=items.map(function(t){
+      var extra=t.status==="skipped"?'<button class="ghost" data-back="'+t.n+'">Back to queue</button>':"";
+      return '<li class="'+t.status+'"><div class="tk">'+t.n+'</div><div class="info"><div>'+esc(t.name)+'</div><small>'+fmt(t.time)+(t.phone?" · "+esc(t.phone):"")+'</small></div><span class="st">'+label[t.status]+'</span>'+extra+'</li>';
+    }).join("");
+  }
+
+  $("issue").onclick=function(){
+    var name=$("name").value.trim(),phone=$("phone").value.replace(/\D/g,"");
+    var err=$("err");err.textContent="";
+    if(!name){err.textContent="Enter the patient’s name.";$("name").focus();return}
+    if(phone&&phone.length!==10){err.textContent="Mobile number must have 10 digits.";$("phone").focus();return}
+    S.last+=1;
+    var t={n:S.last,name:name,phone:phone,status:"waiting",time:Date.now()};
+    S.tokens.push(t);
+    var ahead=waiting().length-1+(serving()?1:0);
+    save();render();
+    $("issued").hidden=false;$("issuedNo").textContent=t.n;
+    $("issuedInfo").textContent=name+" · "+(ahead>0?ahead+" patient"+(ahead>1?"s":"")+" ahead":"You are next");
+    $("name").value="";$("phone").value="";$("name").focus();
+  };
+  ["name","phone"].forEach(function(id){$(id).addEventListener("keydown",function(e){if(e.key==="Enter")$("issue").click()})});
+  $("next").onclick=function(){callNext("done")};
+  $("skip").onclick=function(){callNext("skip")};
+  $("finish").onclick=function(){var c=serving();if(c){c.status="done";save();render()}};
+  $("list").addEventListener("click",function(e){
+    var n=e.target.getAttribute("data-back");if(!n)return;
+    var t=S.tokens.find(function(x){return x.n==n});
+    if(t){t.status="waiting";save();render()}
+  });
+  var armed=false;
+  $("reset").onclick=function(){
+    var b=$("reset");
+    if(!armed){armed=true;b.textContent="Tap again to clear all tokens";setTimeout(function(){armed=false;b.textContent="Start a new day"},4000);return}
+    S=fresh();save();armed=false;b.textContent="Start a new day";$("issued").hidden=true;render(true);
+  };
+  setInterval(function(){if(S.date!==todayStr()){S=fresh();save()}render()},60000);
+  render();
+})();
+</script>
+</body>
+</html>
